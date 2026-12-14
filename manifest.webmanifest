@@ -1,15 +1,43 @@
 {
+  "id": "./",
   "name": "记忆作战图 · 电影史",
   "short_name": "记忆作战图",
   "description": "电影史考点间隔重复记忆 App：主动回忆 + 精细复述 + 交错练习。",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
   "orientation": "portrait",
   "background_color": "#0f151d",
   "theme_color": "#0f151d",
   "lang": "zh-CN",
+  "dir": "ltr",
+  "categories": ["education", "productivity"],
+  "prefer_related_applications": false,
   "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    {
+      "name": "开始今日训练",
+      "short_name": "今日训练",
+      "url": "./index.html?mode=session",
+      "description": "先回忆再看答案，清理到期卡片"
+    },
+    {
+      "name": "闪电战",
+      "short_name": "闪电战",
+      "url": "./index.html?mode=battle",
+      "description": "90 秒年份速判"
+    },
+    {
+      "name": "30 分大题",
+      "short_name": "大题",
+      "url": "./index.html?mode=essay",
+      "description": "现实主义五阶段遮罩默写"
+    }
   ]
 }

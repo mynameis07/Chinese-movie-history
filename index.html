@@ -9,6 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>记忆作战图 · 电影史</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--bg:#0f151d;--card:#18222e;--card2:#1f2b39;--line:#2a3848;--tx:#e8eef5;--dim:#8ea0b4;--gold:#d9b45a;--blue:#6aa7d8;--red:#c9685f;--green:#5fae86}
@@ -663,6 +664,12 @@ $('resetBtn').onclick=()=>{
 
 /* ================= 启动 ================= */
 renderHome();
+(function launch(){
+  const mode=new URLSearchParams(location.search).get('mode');
+  if(mode==='session'){setTimeout(function(){startSession(null);},60);}
+  else if(mode==='battle'){go('battle');setTimeout(function(){$('btStart').click();},60);}
+  else if(mode==='essay'){go('essay');}
+})();
 (function sw(){
   if(!('serviceWorker' in navigator))return;
   const secure=location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';

@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#0f151d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>记忆作战图 · 电影史</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0f151d;--card:#18222e;--card2:#1f2b39;--line:#2a3848;--tx:#e8eef5;--dim:#8ea0b4;--gold:#d9b45a;--blue:#6aa7d8;--red:#c9685f;--green:#5fae86}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:16px;line-height:1.5}
+body{min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:640px;margin:0 auto;padding:14px 14px 30px}
+.view{display:none}
+.view.active{display:block;animation:fi .18s ease}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.top{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+.top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.5px}
+.top .sub{font-size:11px;color:var(--dim);letter-spacing:1px}
+.chip{margin-left:auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px 11px;font-size:12px;color:var(--gold)}
+.back{border:1px solid var(--line);background:var(--card);color:var(--dim);border-radius:10px;padding:6px 10px;font-size:13px}
+.hr{height:1px;background:var(--line);margin:14px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--gold);font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;color:var(--dim)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:700;background:linear-gradient(135deg,#d9b45a,#c19a3f);color:#1a1408;margin:10px 0}
+.btn.ghost{background:var(--card);color:var(--tx);border:1px solid var(--line);font-weight:600;font-size:15px}
+.btn:active{transform:scale(.99)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:14px}
+.tile b{display:block;font-size:15px;margin-bottom:2px}
+.tile span{font-size:11px;color:var(--dim)}
+.deck{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.deck:last-child{border-bottom:0}
+.deck .nm{font-size:14px}
+.deck .sb{font-size:11px;color:var(--dim)}
+.deck .pg{margin-left:auto;font-size:11px;color:var(--gold);font-variant-numeric:tabular-nums}
+.bar{height:4px;background:#0b1118;border-radius:4px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#6aa7d8,#d9b45a)}
+.qbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-height:120px}
+.qmeta{font-size:11px;color:var(--dim);letter-spacing:1px;margin-bottom:8px}
+.qtext{font-size:18px;font-weight:600;line-height:1.45}
+.atext{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:15px;color:#fff;display:none}
+.atext.show{display:block}
+.hook{margin-top:10px;font-size:13px;color:var(--gold);display:none}
+.hook.show{display:block}
+.tl{display:none;margin-top:12px}
+.tl.show{display:block}
+.tlbar{position:relative;height:26px;background:#0b1118;border-radius:8px}
+.tlbar i{position:absolute;top:0;width:2px;height:26px;background:var(--gold)}
+.tlbar b{position:absolute;top:4px;transform:translateX(-50%);font-size:11px;color:var(--gold)}
+.tlbar u{position:absolute;top:12px;transform:translateX(-6px);width:11px;height:11px;border-radius:50%;background:var(--gold)}
+.mine{margin-top:10px}
+.mine textarea{width:100%;min-height:52px;background:#0b1118;border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:8px;font-size:13px;font-family:inherit}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.rate button{border-radius:12px;padding:12px 4px;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-weight:600}
+.rate button i{display:block;font-style:normal;font-size:10px;color:var(--dim);margin-top:2px}
+.rate .r0{border-color:#5d3230}.rate .r1{border-color:#5c4a2c}.rate .r2{border-color:#2f4f6b}.rate .r3{border-color:#2f5b45}
+.row{display:flex;gap:8px;margin-top:10px}
+.row .btn{margin:0}
+.small{font-size:12px;color:var(--dim)}
+.opt{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:13px;font-size:15px;width:100%;margin-bottom:8px;color:var(--tx);text-align:left}
+.opt.ok{border-color:var(--green);background:#173025}
+.opt.no{border-color:var(--red);background:#301a1a}
+.fb{font-size:13px;min-height:20px;color:var(--gold);margin-top:6px}
+.pairbtns{display:grid;gap:8px}
+.essay{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.essay h3{margin:0 0 6px;font-size:14px;color:var(--gold)}
+.essay p{margin:0;font-size:14px;color:var(--tx);filter:blur(5px);transition:filter .2s;cursor:pointer}
+.essay p.on{filter:none}
+.list{font-size:13px;color:var(--dim);padding:8px 4px;border-bottom:1px solid var(--line)}
+.list b{color:var(--tx);font-weight:600;display:block;font-size:14px}
+input[type=number]{background:#0b1118;border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:8px 10px;width:80px;font-size:15px}
+textarea.imp{width:100%;min-height:90px;background:#0b1118;border:1px solid var(--line);color:var(--dim);border-radius:10px;padding:8px;font-size:11px;font-family:monospace}
+.center{text-align:center}
+.big{font-size:34px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:8px;background:#22303f;color:var(--dim);margin-right:4px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 首页 -->
+  <section class="view active" id="v-home">
+    <div class="top"><div><h1>记忆作战图</h1><div class="sub">电影史 · 间隔重复 · 主动回忆</div></div><div class="chip" id="streak">连续 0 天</div></div>
+    <div class="stats">
+      <div class="stat"><b id="dueN">0</b><span>今日待复习</span></div>
+      <div class="stat"><b id="newN">0</b><span>新卡余量</span></div>
+      <div class="stat"><b id="matN">0</b><span>已稳固</span></div>
+    </div>
+    <button class="btn" id="startBtn">开始今日训练</button>
+    <div class="grid2">
+      <div class="tile" data-go="pairs"><b>易混配对</b><span>交错练习 · 破 5 对陷阱</span></div>
+      <div class="tile" data-go="battle"><b>闪电战</b><span>90 秒 · 年份自动化</span></div>
+      <div class="tile" data-go="essay"><b>30 分大题</b><span>五阶段遮罩回忆</span></div>
+      <div class="tile" data-go="mine"><b>我的联想</b><span>精细复述存档</span></div>
+    </div>
+    <div class="hr"></div>
+    <div class="small" style="margin-bottom:6px">章节进度</div>
+    <div id="deckList"></div>
+    <div class="hr"></div>
+    <div class="row"><button class="btn ghost" data-go="stats">学习统计</button><button class="btn ghost" data-go="setting">设置 / 备份</button></div>
+    <p class="small center" style="margin-top:14px">先回忆，再看答案 —— 这是提取练习，不是重读。</p>
+  </section>
+
+  <!-- 学习会话 -->
+  <section class="view" id="v-session">
+    <div class="top"><button class="back" data-go="home">返回</button><div class="chip" id="sessPos">0 / 0</div></div>
+    <div class="qbox">
+      <div class="qmeta" id="qmeta">卡片</div>
+      <div class="qtext" id="qtext">—</div>
+      <div class="atext" id="atext"></div>
+      <div class="hook" id="qhook"></div>
+      <div class="tl" id="qtl">
+        <div class="small" style="margin-bottom:4px">时间轴位置（视觉编码）</div>
+        <div class="tlbar" id="tlbar"></div>
+      </div>
+      <div class="mine" id="mineWrap" style="display:none">
+        <div class="small" style="margin-bottom:4px">我的联想（写下来才记得住）</div>
+        <textarea id="mineInput" placeholder="例：1931 先出声（蜡盘）→ 1934 才上片"></textarea>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn ghost" id="hintBtn">首字提示</button>
+      <button class="btn ghost" id="ttsBtn">朗读</button>
+      <button class="btn" id="showBtn">揭晓答案</button>
+    </div>
+    <div class="rate" id="rateRow" style="display:none">
+      <button class="r0" data-r="0">忘了<i>明天再来</i></button>
+      <button class="r1" data-r="1">勉强<i>短间隔</i></button>
+      <button class="r2" data-r="2">记得<i>按曲线</i></button>
+      <button class="r3" data-r="3">轻松<i>拉长</i></button>
+    </div>
+    <p class="small center" style="margin-top:12px">先在心里答完，再点「揭晓答案」。答错的卡会自动回到明天的队列。</p>
+  </section>
+
+  <!-- 易混配对 -->
+  <section class="view" id="v-pairs">
+    <div class="top"><button class="back" data-go="home">返回</button><div class="chip" id="pairPos">0 / 0</div></div>
+    <div class="qbox">
+      <div class="qmeta">交错练习 · 二选一</div>
+      <div class="qtext" id="pairQ">—</div>
+      <div class="pairbtns" style="margin-top:12px">
+        <button class="opt" id="optA">A</button>
+        <button class="opt" id="optB">B</button>
+      </div>
+      <div class="fb" id="pairFb"></div>
+    </div>
+    <button class="btn" id="pairNext" style="display:none">下一对</button>
+    <p class="small center">相似材料交错出现，强迫大脑为每一对建立独立的区分线索。</p>
+  </section>
+
+  <!-- 闪电战 -->
+  <section class="view" id="v-battle">
+    <div class="top"><button class="back" data-go="home">返回</button><div class="chip" id="btScore">0 分</div></div>
+    <div class="qbox">
+      <div class="qmeta" id="btMeta">90 秒 · 年份速判</div>
+      <div class="qtext" id="btQ">准备好了吗</div>
+      <div class="pairbtns" id="btOpts" style="margin-top:12px"></div>
+      <div class="fb" id="btFb"></div>
+    </div>
+    <button class="btn" id="btStart">开始 90 秒</button>
+    <p class="small center">这条练的是程序性记忆：把手练成肌肉，考场不看表就能写年份。</p>
+  </section>
+
+  <!-- 大题 -->
+  <section class="view" id="v-essay">
+    <div class="top"><button class="back" data-go="home">返回</button><div class="chip">30 分</div></div>
+    <div class="small" style="margin-bottom:10px">点每一段遮罩处揭开。要求：每段都能说出「导演＋作品＋美学＋动因」四件。</div>
+    <div id="essayList"></div>
+    <div class="essay"><h3>开头总起句</h3><p class="on">中国电影现实主义贯穿百年影史，随社会变迁不断迭代美学形态与精神内核，呈现鲜明的时代阶段性特征。</p></div>
+    <div class="essay"><h3>结尾收束句</h3><p class="on">从社会批判到个体关怀，再到类型融合，现实主义在每个十年重新回答“为谁拍、拍什么、怎么拍”。</p></div>
+    <button class="btn" id="essayDone">我默写过一遍了</button>
+  </section>
+
+  <!-- 我的联想 -->
+  <section class="view" id="v-mine">
+    <div class="top"><button class="back" data-go="home">返回</button><div class="chip">精细复述</div></div>
+    <div class="small" style="margin-bottom:10px">你自己造的联系，比任何别人给的口诀都牢。写在这里，复习时会先出现在卡片上。</div>
+    <div id="mineList"></div>
+  </section>
+
+  <!-- 统计 -->
+  <section class="view" id="v-stats">
+    <div class="top"><button class="back" data-go="home">返回</button><div class="chip">统计</div></div>
+    <div class="stats" style="grid-template-columns:1fr 1fr">
+      <div class="stat"><b id="stTotal">0</b><span>累计复习次数</span></div>
+      <div class="stat"><b id="stAcc">—</b><span>自评「记得」占比</span></div>
+    </div>
+    <div id="deckStats"></div>
+    <div class="hr"></div>
+    <div class="small">间隔档位分布（提取难度）</div>
+    <div id="ivDist"></div>
+  </section>
+
+  <!-- 设置 -->
+  <section class="view" id="v-setting">
+    <div class="top"><button class="back" data-go="home">返回</button><div class="chip">设置</div></div>
+    <div class="tile" style="margin-bottom:10px">
+      <b>每日新卡上限</b><span>建议 12—20，别贪。新卡太多会挤掉复习，反而记不住。</span>
+      <div style="margin-top:8px"><input type="number" id="newPerDay" min="4" max="60" step="2"> 张 / 天</div>
+    </div>
+    <button class="btn ghost" id="exportBtn">导出备份（复制 JSON）</button>
+    <textarea class="imp" id="ioBox" placeholder="这里是你的备份数据；也可粘贴备份后点下面的按钮恢复"></textarea>
+    <button class="btn ghost" id="importBtn">从上面的文本恢复</button>
+    <button class="btn ghost" id="resetBtn" style="color:#c9685f">清空全部进度</button>
+    <p class="small center">数据只存在本机浏览器（localStorage），不会上传。清理浏览器数据会丢进度，记得定期导出。</p>
+  </section>
+
+</div>
+<script>
+/* ================= 数据 ================= */
+const DECKS=[
+ {id:'d1',name:'各种第一',sub:'25 条 · 填空送分区'},
+ {id:'d2',name:'明星公司',sub:'简答高频 · 三阶段 + 作品'},
+ {id:'d3',name:'三大运动',sub:'左翼 / 国防 / 抗战'},
+ {id:'d4',name:'外国电影',sub:'眼睛派·新现实主义·新浪潮·新好莱坞'},
+ {id:'d5',name:'两部必背影片',sub:'小城之春 · 一江春水向东流'},
+ {id:'d6',name:'十七年与蒙太奇',sub:'定义 + 三大家'},
+ {id:'d7',name:'导演代际',sub:'一到六代 + 第五代三人'},
+ {id:'d8',name:'20年代类型',sub:'影戏说 + 七类'},
+ {id:'d9',name:'30分论述',sub:'现实主义五阶段'}
+];
+
+const CARDS=[
+/* ---- d1 各种第一 ---- */
+{d:'d1',y:1905,q:'中国第一部电影？',a:'《定军山》｜丰泰照相馆｜任庆泰（拍摄）｜1905',h:'定军山开端'},
+{d:'d1',y:1913,q:'中国第一部故事片？',a:'《难夫难妻》｜亚细亚影片公司｜郑正秋、张石川｜1913',h:'难夫难妻=故事'},
+{d:'d1',y:1921,q:'中国第一部长故事片？',a:'《阎瑞生》｜中国影戏研究社｜任彭年｜1921',h:'阎瑞生长片'},
+{d:'d1',y:1931,q:'中国第一部蜡盘配音有声片？',a:'《歌女红牡丹》｜明星影片公司｜张石川｜1931',h:'歌女先出声（蜡盘）'},
+{d:'d1',y:1934,q:'中国第一部正规有声片（片上发声）？',a:'《桃李劫》｜电通影片公司｜应云卫｜1934',h:'桃李上片'},
+{d:'d1',y:1948,q:'中国首部彩色电影（彩色戏曲片）？',a:'《生死恨》｜华艺影片公司｜费穆｜1948｜梅兰芳主演',h:'生死恨出彩'},
+{d:'d1',y:1956,q:'中国第一部彩色故事片？',a:'《祝福》｜北京电影制片厂｜桑弧｜1956',h:'祝福彩故事'},
+{d:'d1',y:1959,q:'中国首部彩色宽银幕立体声故事片？',a:'《老兵新传》｜海燕电影制片厂｜沈浮｜1959',h:'老兵宽银幕'},
+{d:'d1',y:1962,q:'中国首部彩色立体宽银幕故事片？',a:'《魔术师的奇遇》｜上海天马电影制片厂｜桑弧｜1962',h:'魔术师立体'},
+{d:'d1',y:1949,q:'新中国第一部故事片？',a:'《桥》｜东北电影制片厂｜王滨｜1949',h:'桥建新中国'},
+{d:'d1',y:1950,q:'新中国第一部译制片？',a:'《团的儿子》｜上海电影制片厂｜周彦（译制导演）｜1950',h:'译制从团开始'},
+{d:'d1',y:1926,q:'中国第一部动画短片？',a:'《大闹画室》｜万氏兄弟（万籁鸣等）｜1926',h:'画室里起步'},
+{d:'d1',y:1941,q:'亚洲第一部动画长片？',a:'《铁扇公主》｜新华联合影业公司｜万籁鸣、万古蟾｜1941',h:'41 长片'},
+{d:'d1',y:1964,q:'中国第一部彩色动画长片？',a:'《大闹天宫》｜上海美术电影制片厂｜万籁鸣、唐澄｜1961—1964',h:'大闹天宫=彩色长片'},
+{d:'d1',y:1960,q:'中国第一部水墨动画片？',a:'《小蝌蚪找妈妈》｜上海美术电影制片厂｜集体创作｜1960',h:'小蝌蚪水墨'},
+{d:'d1',y:1928,q:'中国第一部武侠片？',a:'《火烧红莲寺》｜明星影片公司｜张石川｜1928',h:'火烧开武侠'},
+{d:'d1',y:1913,q:'中国第一部送到海外放映的影片？',a:'《庄子试妻》｜华美影片公司｜黎北海｜1913',h:'庄子出海'},
+{d:'d1',y:1935,q:'中国第一部获得国际奖项的影片？',a:'《渔光曲》｜联华影业公司｜蔡楚生｜1935 莫斯科国际电影展览会“荣誉奖”',h:'渔光曲拿奖'},
+{d:'d1',y:1949,q:'新中国第一部拿到国际奖的影片？',a:'《中华女儿》｜东北电影制片厂｜凌子风、翟强｜卡罗维发利电影节“自由斗争奖”',h:'中华女儿出国'},
+{d:'d1',y:1988,q:'内地第一部柏林金熊奖影片？',a:'《红高粱》｜西安电影制片厂｜张艺谋｜第 38 届柏林金熊奖',h:'金熊红高粱'},
+{d:'d1',y:1989,q:'华语第一部威尼斯金狮奖影片？',a:'《悲情城市》｜侯孝贤｜威尼斯金狮奖',h:'金狮悲情城市'},
+{d:'d1',y:1993,q:'华语第一部戛纳金棕榈影片？',a:'《霸王别姬》｜北京电影制片厂、汤臣等｜陈凯歌',h:'金棕榈霸王别姬'},
+{d:'d1',y:2001,q:'华语第一部奥斯卡最佳外语片？',a:'《卧虎藏龙》｜哥伦比亚、安乐等｜李安',h:'奥斯卡卧虎藏龙'},
+{d:'d1',q:'内地第一届金鸡奖最佳故事片？',a:'《天云山传奇》｜上海电影制片厂｜谢晋',h:'金鸡天云山'},
+{d:'d1',q:'第一届百花奖最佳故事片？',a:'《红色娘子军》｜上海电影制片厂｜谢晋',h:'百花娘子军'},
+
+/* ---- d2 明星公司 ---- */
+{d:'d2',q:'明星影片公司何时何地成立？',a:'1922 年 3 月，上海。',h:'22 年 3 月上海'},
+{d:'d2',q:'明星公司“五虎将”是谁？',a:'张石川、郑正秋、周剑云、郑鹧鸪、任矜苹。',h:'川秋云鸪苹'},
+{d:'d2',q:'明星公司的历史定位（四个要点）？',a:'中国早期经营时间最长、产出最多、影响最大的私营电影企业；前期宗旨“教化社会”；30 年代转向“为时代服务”，成为左翼电影运动核心阵地；1937 年淞沪抗战厂房被毁，停止运营。',h:'最长最多最大 + 教化→时代'},
+{d:'d2',q:'明星公司初创期（1922—1923）的两个关键事实？',a:'先拍滑稽短片，《劳工之爱情（掷果缘）》代表作、票房一般；1923《孤儿救祖记》（郑正秋、张石川）大获成功，救活公司，带动国产长故事片热潮，奠定伦理教化路线。',h:'孤儿救祖记=救命片'},
+{d:'d2',q:'明星公司商业扩张期（1924—1931）做了什么？',a:'拍言情、古装、武侠；1928《火烧红莲寺》掀起全国武侠神怪片浪潮；1931《歌女红牡丹》成为中国第一部蜡盘配音有声片。',h:'火烧 + 出声'},
+{d:'d2',q:'明星公司左翼革新期（1932—1937）的关键动作？',a:'邀请夏衍、阿英、郑伯奇任编剧顾问；1936 年改组，分一厂、二厂，大量左翼创作者加入，产出一批现实主义经典。',h:'三人进厂，一厂二厂'},
+{d:'d2',q:'《劳工之爱情》：导演、年份、影史标签？',a:'张石川｜1922｜早期喜剧短片，现存最早国产短故事片（又名《掷果缘》）。',h:'22 年喜剧'},
+{d:'d2',q:'《孤儿救祖记》：主创、年份、意义？',a:'郑正秋、张石川｜1923｜里程碑伦理片，救活明星公司，奠定伦理教化路线。',h:'23 年里程碑'},
+{d:'d2',q:'《狂流》：导演、年份、地位？',a:'程步高｜1933｜左翼电影开山之作。',h:'33 开山'},
+{d:'d2',q:'《春蚕》：导演、年份、改编来源？',a:'程步高｜1933｜茅盾原著改编。',h:'茅盾原著'},
+{d:'d2',q:'《姊妹花》：导演、年份、主演？',a:'郑正秋｜1933｜胡蝶主演，郑正秋后期巅峰。',h:'胡蝶主演'},
+{d:'d2',q:'1937 年明星公司两部现实主义经典（片名 + 导演）？',a:'《十字街头》沈西苓；《马路天使》袁牧之（中国无声电影艺术巅峰）。',h:'十字街头 + 马路天使'},
+
+/* ---- d3 三大运动 ---- */
+{d:'d3',q:'名词解释：左翼电影运动',a:'20 世纪 30 年代初期，在中国共产党领导下兴起的进步电影运动，成立电影小组，夏衍等左翼文艺工作者进入电影公司，主张以电影揭露社会苦难、反帝反封建；以现实主义为创作方法，重视底层民众书写，建设进步影评阵地；明星、联华、电通为主要阵地；代表作《狂流》《神女》《马路天使》《桃李劫》，开创中国电影现实主义传统。',h:'30 年代·党领导·揭苦反帝'},
+{d:'d3',q:'名词解释：国防电影',a:'1936 年前后，在“国防文学”口号影响下诞生的电影创作潮流，是左翼电影在民族矛盾上升阶段的转型；创作重心从阶级批判转向全民抗日救亡，常用寓言、隐喻规避审查；代表作《狼山喋血记》《壮志凌云》《联华交响曲》，为抗战电影铺垫。',h:'1936·寓言抗日'},
+{d:'d3',q:'名词解释：抗战电影',a:'1937—1945 全面抗战时期，围绕抗战动员、民族救亡展开的电影创作总称；分大后方、上海孤岛、延安根据地、沦陷区等板块；纪实性突出，纪录片大量发展，形式服务宣传；代表作《保卫我们的土地》《八百壮士》《木兰从军》《延安与八路军》。',h:'37—45·四区·纪实'},
+{d:'d3',q:'抗战电影的艺术特征补充？',a:'揭露日军罪行、讴歌民众抵抗、赞美将士英勇；“新闻纪录片式格调”，注重故事性与纪实性交叉融合；通俗化是最基本的创作倾向。',h:'纪录片式 + 通俗化'},
+{d:'d3',q:'左翼—国防—抗战 三者的关系？',a:'一条递进线：左翼（阶级批判，1930s 初）→ 国防（民族矛盾上升，1936 前后，寓言化）→ 抗战（全面战争，1937—45，纪实动员）。',h:'揭苦→寓言→纪实'},
+
+/* ---- d4 外国电影 ---- */
+{d:'d4',q:'名词解释：苏联电影眼睛派',a:'20 世纪 20 年代苏联先锋纪录电影流派，吉加·维尔托夫创立；主张“电影眼睛”，认为摄影机如同人的眼睛，要捕捉现实生活的真实，反对搬演与虚构剧情。',h:'维尔托夫·机械眼睛'},
+{d:'d4',q:'电影眼睛派的方法与影响？',a:'实况拍摄，抓拍、蒙太奇、动画、字幕组织素材；排斥演员、剧本、布景；用影像揭示隐藏的社会真相；代表作《持摄影机的人》《电影眼睛》《热情：顿巴斯交响曲》；是纪实美学重要源头，影响后世纪录片与直接电影。',h:'抓拍 + 蒙太奇编'},
+{d:'d4',q:'名词解释：意大利新现实主义（定义 + 时间）',a:'1945—1952 年兴起于意大利的电影运动，是战后欧洲重要的现实主义潮流，直面战争创伤与底层民众生存困境；先驱可追溯到罗西里尼。',h:'45—52·战后创伤'},
+{d:'d4',q:'意大利新现实主义的美学主张？',a:'反对好莱坞虚构造梦；关注普通人现实苦难；强调电影的社会记录功能，不美化现实。口号“把摄影机扛到大街上”。',h:'反造梦·社会记录'},
+{d:'d4',q:'意大利新现实主义的拍摄方法（五个词）？',a:'实景拍摄、大量启用非职业演员、自然光、手持摄影、松散开放的叙事（弱化戏剧化冲突）。',h:'实景·非职业·自然光·手持·松散'},
+{d:'d4',q:'意大利新现实主义 三导演三代表作？',a:'罗西里尼《罗马，不设防的城市》（开山作）《游击队》；德·西卡《偷自行车的人》《温别尔托·D》；维斯康蒂《大地在波动》。',h:'罗开山·德写人·维写地'},
+{d:'d4',q:'名词解释：法国电影新浪潮',a:'1958—1962 年兴起于法国的电影革新运动，以《电影手册》批评家群体为核心，是“作者电影”实践高潮；主张突出导演个人风格、打破经典叙事；低成本、实景、手持、跳切、自然音效、长镜头；分《电影手册》派（狭义新浪潮）与左岸派；代表特吕弗《四百击》、戈达尔《精疲力尽》。',h:'58—62·手册派'},
+{d:'d4',q:'戈达尔的创作特征与代表作？',a:'法国新浪潮标志性导演，《电影手册》批评出身，最激进的电影实验者；不追求流畅叙事，大量跳切、打破第四面墙、插入字幕、拼贴影像；后期转向政治电影；代表作《精疲力尽》《狂人皮埃罗》。',h:'跳切 + 拼贴'},
+{d:'d4',q:'巴赞的核心主张与著作？',a:'战后法国电影理论家，《电影手册》创始人，纪实美学与长镜头理论奠基人，作者论重要推手；主张电影“木乃伊情结”、摄影影像的客观性；推崇长镜头、景深镜头，尊重现实时空完整性，反对蒙太奇强制引导观众；著作《电影是什么》。',h:'木乃伊情结 + 长镜头'},
+{d:'d4',q:'作者论：提出者、出处、核心？',a:'由特吕弗在《法国电影的某种倾向》正式提出，巴赞等人支持完善；认为导演是影片的“作者”，高于编剧、制片；优秀导演会在一系列作品中持续保留一贯主题与视觉风格，形成个人签名；为新浪潮铺路。',h:'特吕弗·某种倾向'},
+{d:'d4',q:'左岸派的特征与代表？',a:'与新浪潮同期的法国创作群体，因居住巴黎塞纳河左岸得名，偏文学知识分子；不聚焦街头现实，侧重人的内心记忆、梦境、意识流；剪辑更复杂，重视心理时间；代表阿伦·雷乃《广岛之恋》《去年在马里昂巴德》。',h:'手册上街·左岸入梦'},
+{d:'d4',q:'新好莱坞的时间口径与“四小强”？',a:'1967—80 年代初，核心是“电影小子”（Movie Brats）学院派导演：科波拉《教父》《现代启示录》、斯科塞斯《出租车司机》《愤怒的公牛》、卢卡斯《星球大战》、斯皮尔伯格《大白鲨》《第三类接触》。',h:'67—80·四小强'},
+{d:'d4',q:'新好莱坞的起点作品有哪三部？',a:'阿瑟·佩恩《邦妮与克莱德》（标志性起点）、迈克·尼科尔斯《毕业生》、丹尼斯·霍珀《逍遥骑士》。',h:'邦妮·毕业生·逍遥骑士'},
+{d:'d4',q:'新好莱坞的类型派与文艺派代表？',a:'类型/暴力派：佩金帕《日落黄沙》、弗莱德金《法国贩毒网》《驱魔人》、德·帕尔玛《魔女嘉莉》；文艺派：奥尔特曼《陆军野战医院》《纳什维尔》、马利克《恶土》《天堂之日》、伍迪·艾伦《安妮·霍尔》《曼哈顿》、波兰斯基《唐人街》、博格丹诺维奇《最后一场电影》。',h:'暴力三 + 文艺五'},
+
+/* ---- d5 两部影片 ---- */
+{d:'d5',q:'《小城之春》：年份、公司、编导？',a:'1948 年，文华影业公司；费穆导演，李天济编剧。',h:'48 文华 费穆'},
+{d:'d5',q:'《小城之春》的剧情核心？',a:'战后小城，周玉纹在久病丈夫戴礼言与昔日恋人章志忱之间，陷入情感欲望与传统伦理的拉扯，最终发乎情止乎礼。',h:'三人情感·止乎礼'},
+{d:'d5',q:'《小城之春》的艺术手法（四个要点）？',a:'全片仅五个人物；弱化强情节冲突，重在挖掘人物内心；以残破城墙、小院营造含蓄压抑的空间意象；女主旁白、舒缓长镜头，贯彻费穆“空气说”，融入古典诗词写意美学，不做简单善恶评判。',h:'五人·空气说·旁白长镜头'},
+{d:'d5',q:'《小城之春》的地位？',a:'40 年代诗化心理电影、文人电影代表作；上映初期反响平淡，80 年代被重新发掘；东方写意电影里程碑，多次位列华语经典榜首。',h:'80 年代重估'},
+{d:'d5',q:'《一江春水向东流》：年份、公司、编导？',a:'1947 年，联华影艺社、昆仑影业公司；蔡楚生、郑君里编导。',h:'47 昆仑 蔡郑'},
+{d:'d5',q:'《一江春水向东流》的结构？',a:'上下两集：上集《八年离乱》，下集《天亮前后》，总长约 190 分钟。',h:'八年离乱 + 天亮前后'},
+{d:'d5',q:'《一江春水向东流》的主演？',a:'白杨（素芬）、陶金（张忠良）、舒绣文、上官云珠、吴茵。',h:'白杨陶金'},
+{d:'d5',q:'《一江春水向东流》的艺术特点与地位？',a:'成熟现实主义，家庭伦理与宏大历史结合、以小见大；大量对比与交叉叙事；情节通俗、情感浓烈；表演扎实。被誉为中国史诗式现实主义里程碑，当年连映三月，战后电影高峰，“昆仑三大悲剧”之一；片名取自李煜《虞美人》。',h:'以小见大·三大悲剧'},
+
+/* ---- d6 十七年与蒙太奇 ---- */
+{d:'d6',q:'十七年电影：时间、特征？',a:'1949—1966 年新中国成立至文革前的大陆电影；以工农兵为主要表现对象，以革命现实主义为主体，塑造英雄形象，反映革命历史与社会主义建设，奠定中国社会主义电影基础，创作历程曲折。',h:'工农兵 + 革命现实主义'},
+{d:'d6',q:'十七年电影代表作（背 10 部）？',a:'《白毛女》《南征北战》《董存瑞》《上甘岭》《祝福》《林则徐》《五朵金花》《红色娘子军》《红旗谱》《林海雪原》。',h:'白南董上祝林五红红林'},
+{d:'d6',q:'蒙太奇的含义与地位？',a:'源自法语，本义装配、组合；电影中指挑选、拆分镜头再按逻辑、节奏、思想重新组接，是电影基础语言手法，分叙事蒙太奇、表现蒙太奇、理性蒙太奇等；奠定电影区别于戏剧、摄影的独立媒介属性，是现代剪辑根基。',h:'装配组合·三种'},
+{d:'d6',q:'蒙太奇学派：时间、代表、共识？',a:'20 世纪 20 年代，以库里肖夫、爱森斯坦、普多夫金、维尔托夫为代表；第一个系统把剪辑上升为电影美学与理论的流派；共识是“意义来自镜头组接，而非单个镜头”，电影的艺术本质即蒙太奇。',h:'意义在组接'},
+{d:'d6',q:'爱森斯坦的理论主张与代表作？',a:'蒙太奇理论最核心奠基人，把蒙太奇抬到辩证法美学；提出杂耍（吸引力）蒙太奇、冲突蒙太奇（两镜对列不是相加而是相乘）、理性蒙太奇、垂直蒙太奇（声画对位）；代表作《罢工》《战舰波将金号》（敖德萨阶梯）《十月》《亚历山大·涅夫斯基》。',h:'撞·相乘'},
+{d:'d6',q:'爱森斯坦的五种蒙太奇？',a:'度量（metric）、节奏（rhythmic）、色调（tonal）、复调（overtonal）、理性（intellectual）。',h:'度·节·色·复·理'},
+{d:'d6',q:'普多夫金的理论与代表作？',a:'偏叙事建构路线：蒙太奇是“建构、连接”，镜头像词语串成通顺叙事；提出对比、平行、象征、同时性、主题重复五种剪辑手法；联想蒙太奇用诗意隐喻辅助叙事；代表作《母亲》《圣彼得堡的末日》《成吉思汗的后代》。',h:'接·串叙事'},
+{d:'d6',q:'维尔托夫：身份、主张、代表作？',a:'蒙太奇学派分支“电影眼睛派”领袖，纪录片先锋、纪实蒙太奇开创者；摄影机是“机械眼睛”，反对搬演，抓拍素材，用蒙太奇分析概括现实，主张“电影真理”；代表作《电影眼睛》《持摄影机的人》《热情：顿巴斯交响曲》《列宁的三首歌》。',h:'抓·电影真理'},
+
+/* ---- d7 导演代际 ---- */
+{d:'d7',q:'第一代导演：年代、代表、作品？',a:'20 世纪初—20 年代，拓荒者，影戏传统；郑正秋《难夫难妻》《孤儿救祖记》《姊妹花》；张石川《难夫难妻》《孤儿救祖记》《歌女红牡丹》《火烧红莲寺》。',h:'第一代是影戏'},
+{d:'d7',q:'第二代导演：年代、代表、作品？',a:'30—40 年代，左翼、写实黄金期；蔡楚生《渔光曲》《一江春水向东流》、费穆《小城之春》、孙瑜《大路》、袁牧之《马路天使》《风云儿女》。',h:'二代写实黄金'},
+{d:'d7',q:'第三代导演：年代、代表、作品？',a:'建国后，十七年电影为主；谢晋《芙蓉镇》《牧马人》《女篮五号》、水华《白毛女》《林家铺子》、崔嵬《青春之歌》《小兵张嘎》、成荫《南征北战》、谢铁骊《早春二月》。',h:'三代十七年'},
+{d:'d7',q:'第四代导演：年代、代表、作品？',a:'70 末—80 年代，电影语言现代化与纪实；吴贻弓《城南旧事》《巴山夜雨》、张暖忻《沙鸥》《青春祭》、谢飞《湘女萧萧》《黑骏马》、吴天明《老井》《人生》、黄蜀芹《人·鬼·情》。',h:'四代反思'},
+{d:'d7',q:'第五代导演：年代、特征、发轫作？',a:'80 年代中期崛起，北电 78 级为主；打破旧叙事，革新影像语言，以文化反思、寻根寓言把中国电影推向国际；发轫作张军钊《一个和八个》。',h:'78 级·一个和八个'},
+{d:'d7',q:'第六代导演：年代、特征、代表？',a:'90 年代起登场；从宏大文化寓言转向个体、边缘、都市县城普通人的现实生存，偏爱纪实、长镜头，关注小人物迷茫，早期带独立影像特质；贾樟柯《小武》《站台》《三峡好人》、王小帅《十七岁的单车》、张元《北京杂种》。',h:'个体·边缘·纪实'},
+{d:'d7',q:'张艺谋的主张与代表作？',a:'重视视觉造型、色彩象征，兼顾文化寓言与类型商业表达；早期偏乡土文化反思，后期探索商业大片；代表作《红高粱》《菊豆》《大红灯笼高高挂》《秋菊打官司》《活着》。',h:'造型与色彩'},
+{d:'d7',q:'陈凯歌的主张与代表作？',a:'文人式文化反思，追问民族历史与传统文化，重诗意与哲学思辨；代表作《黄土地》《孩子王》《霸王别姬》《边走边唱》。',h:'文人·哲思'},
+{d:'d7',q:'田壮壮的主张与代表作？',a:'偏人文、生命、宗教思考，风格沉静克制，疏离激烈戏剧冲突；代表作《盗马贼》《猎场札撒》《蓝风筝》《吴清源》。',h:'沉静克制'},
+
+/* ---- d8 20年代类型 ---- */
+{d:'d8',q:'影戏说：提出者、核心？',a:'郑正秋开创“影戏说”，强调电影的教化功能，追求生动明白的叙事形式，作品极具民族特色，代表作《难夫难妻》《姊妹花》。',h:'郑正秋·教化'},
+{d:'d8',q:'20 世纪 20 年代中国电影的总体面貌？',a:'中国无声片商业化、类型化自觉探索期，以上海为中心；借鉴好莱坞又努力本土化，建立民族通俗电影传统；代表公司明星、天一、大中华百合、神州、长城、民新；1921 年出现首批长故事片，1923《孤儿救祖记》奠定国产长片市场地位；后期古装、武侠神怪热潮，也出现粗制滥造。',h:'上海·商业类型'},
+{d:'d8',q:'滑稽短片（喜剧）：代表？',a:'《劳工之爱情》（现存最早国产短故事片）、《滑稽大王游沪记》；学习美国喜剧，生活化、打闹趣味。',h:'劳工之爱情'},
+{d:'d8',q:'伦理情节剧：路线与代表？',a:'郑正秋路线，教化社会、善恶报应、悲欢离合，贴合传统审美，是国产片站稳市场的核心类型；代表《孤儿救祖记》《玉梨魂》《最后之良心》。',h:'孤儿·玉梨魂·最后之良心'},
+{d:'d8',q:'侦探/实事片：代表？',a:'取材真实案件、猎奇案件，早期商业类型；代表《阎瑞生》（中国早期长故事片）、《红粉骷髅》。',h:'阎瑞生·红粉骷髅'},
+{d:'d8',q:'爱情片与古装片：代表？',a:'爱情片《海誓》（都市恋爱、自由婚恋）；古装片由天一带动风潮，取材民间传说与古典小说，兼顾南洋市场，代表《梁祝痛史》《盘丝洞》《立地成佛》。',h:'海誓 + 天一古装'},
+{d:'d8',q:'武侠神怪片：高潮与代表？',a:'1928《火烧红莲寺》掀起“火烧”系列热潮，武侠 + 神怪特效，商业爆发力极强，后期泛滥粗制；代表《火烧红莲寺》《女侠李飞飞》。',h:'火烧系列'},
+{d:'d8',q:'问题/写实短片：公司与代表？',a:'长城、神州出品，偏社会改良、人道主义，相对小众文艺；代表《弃妇》《一串珍珠》。',h:'长城神州·弃妇'},
+
+/* ---- d9 论述 ---- */
+{d:'d9',q:'现实主义五阶段总纲？',a:'30 年代左翼现实主义（萌芽）→ 建国后社会主义现实主义 → 改革开放后第四代人文反思现实主义 → 90 年代以降第六代平民纪实现实主义 → 新世纪新主流现实主义。',h:'萌芽·体系·反思·下沉·融合'},
+{d:'d9',q:'30 年代左翼现实主义：导演、作品、美学、动因？',a:'蔡楚生、吴永刚《神女》《马路天使》；聚焦底层平民苦难，朴素纪实的影像风格，摒弃浮华戏剧叙事，以通俗大众影像完成社会启蒙与现实批判；动因：救亡图存的时代诉求。',h:'神女·马路天使'},
+{d:'d9',q:'建国后社会主义现实主义：作品、美学、动因？',a:'《白毛女》《林家铺子》；坚持典型环境、典型人物的创作原则，以规整庄重的影像书写革命历史与时代建设；动因：服务主流意识形态，凸显集体主义。',h:'典型环境典型人物'},
+{d:'d9',q:'改革开放后第四代人文反思：导演、作品、美学？',a:'吴贻弓《城南旧事》、谢飞《香魂女》；温柔克制的镜头、生活化叙事，关注个体命运，反思历史创伤，回归人性本真，打破单一叙事范式。',h:'城南旧事·香魂女'},
+{d:'d9',q:'90 年代第六代平民纪实：导演、作品、美学？',a:'贾樟柯《小武》、王小帅《十七岁的单车》；手持摄影、自然光、非职业演员等纪实手法，聚焦城市化进程中的边缘群体与小人物迷茫，记录主流叙事之外的真实民间生态。',h:'小武·十七岁的单车'},
+{d:'d9',q:'新世纪新主流现实主义：导演、作品、美学？',a:'文牧野《我不是药神》《奇迹·笨小孩》；融合类型化叙事与现实议题，兼顾商业性与社会性，聚焦当代民生百态，实现主流价值、人文关怀与市场表达的统一。',h:'药神·笨小孩'},
+{d:'d9',q:'论述题的得分结构（怎么写才像高分）？',a:'开头总起一句；主体五段，每段四件齐：导演＋作品、美学手法、社会动因、一句价值判断；段间用“迭代”逻辑词串起（萌芽→体系化→反思→下沉→融合）；结尾收束一句。评分看阶段推进，不是五段并列。',h:'四件齐 + 推进逻辑'}
+];
+
+/* 易混配对（交错练习） */
+const PAIRS=[
+{q:'哪一部是“片上发声”的正规有声片？',a:'《歌女红牡丹》1931',b:'《桃李劫》1934',ans:'b',why:'1931《歌女红牡丹》（明星/张石川）是蜡盘配音；1934《桃李劫》（电通/应云卫）才实现片上发声。'},
+{q:'哪一部是中国第一部彩色戏曲片？',a:'《生死恨》1948',b:'《祝福》1956',ans:'a',why:'《生死恨》1948 费穆、梅兰芳，华艺公司；《祝福》1956 桑弧、北影，是第一部彩色故事片。'},
+{q:'哪一部是“彩色立体宽银幕”故事片？',a:'《老兵新传》1959',b:'《魔术师的奇遇》1962',ans:'b',why:'老兵新传=宽银幕立体声（沈浮）；魔术师的奇遇=立体宽银幕（桑弧），多了“立体”。'},
+{q:'哪一部是亚洲第一部动画长片？',a:'《铁扇公主》1941',b:'《大闹天宫》1961—64',ans:'a',why:'铁扇公主是亚洲首部动画长片；大闹天宫是中国首部彩色动画长片。'},
+{q:'哪一部是内地第一届金鸡奖最佳故事片？',a:'《天云山传奇》',b:'《红色娘子军》',ans:'a',why:'金鸡=天云山传奇；百花=红色娘子军，都是谢晋、上影出品。'},
+{q:'哪一部拿到了莫斯科电影节“荣誉奖”？',a:'《渔光曲》1935',b:'《中华女儿》1949',ans:'a',why:'渔光曲是第一部获国际奖的中国片（莫斯科）；中华女儿是新中国第一部获国际奖（卡罗维发利“自由斗争奖”）。'},
+{q:'哪一部是华语首部威尼斯金狮？',a:'《悲情城市》',b:'《霸王别姬》',ans:'a',why:'悲情城市=金狮（侯孝贤）；霸王别姬=金棕榈（陈凯歌）。'},
+{q:'哪一部是中国第一部长故事片？',a:'《难夫难妻》1913',b:'《阎瑞生》1921',ans:'b',why:'难夫难妻是第一部故事片（短片性质）；阎瑞生是第一部长故事片。'},
+{q:'哪一部是诗化心理电影、文人电影代表作？',a:'《小城之春》',b:'《一江春水向东流》',ans:'a',why:'小城之春=诗化心理（费穆/文华/1948）；一江春水=史诗式现实主义（蔡楚生、郑君里/昆仑/1947）。'},
+{q:'哪一部是新中国第一部故事片？',a:'《桥》1949',b:'《祝福》1956',ans:'a',why:'桥（东影/王滨）是新中国第一部故事片；祝福是第一部彩色故事片。'},
+{q:'哪一部掀起了全国武侠神怪片浪潮？',a:'《火烧红莲寺》1928',b:'《女侠李飞飞》',ans:'a',why:'火烧红莲寺（明星/张石川）是武侠神怪开山，随后“火烧”系列泛滥。'},
+{q:'哪一部是“电影眼睛派”代表作？',a:'《持摄影机的人》',b:'《战舰波将金号》',ans:'a',why:'持摄影机的人是维尔托夫的纪实蒙太奇；波将金号是爱森斯坦的冲突蒙太奇。'}
+];
+
+/* 30 分大题遮罩 */
+const ESSAY=[
+{k:'1 · 30 年代 左翼现实主义（萌芽）',v:'蔡楚生、吴永刚《神女》《马路天使》｜底层平民苦难、朴素纪实、通俗大众的社会启蒙与批判｜动因：救亡图存'},
+{k:'2 · 建国后 社会主义现实主义',v:'《白毛女》《林家铺子》｜典型环境与典型人物、规整庄重的影像、书写革命历史与建设｜动因：服务主流意识形态、凸显集体主义'},
+{k:'3 · 改革开放后 第四代人文反思',v:'吴贻弓《城南旧事》、谢飞《香魂女》｜温柔克制的镜头、生活化叙事、关注个体命运、反思历史创伤｜动因：思想解放、对人的重新发现'},
+{k:'4 · 90 年代以降 第六代平民纪实',v:'贾樟柯《小武》、王小帅《十七岁的单车》｜手持、自然光、非职业演员、边缘群体与小人物迷茫｜动因：市场经济转型与城市化'},
+{k:'5 · 新世纪 新主流现实主义',v:'文牧野《我不是药神》《奇迹·笨小孩》｜类型化叙事融合现实议题、商业性与社会性兼顾｜动因：主流价值与市场表达的统一'}
+];
+
+/* ================= 存储 ================= */
+const KEY='filmMemo.v1';
+const D=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000);
+let S=load();
+function load(){
+  try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.cards)return o;}catch(e){}
+  return {cards:{},mine:{},days:{},newToday:0,newDate:0,reviews:0,ok:0,settings:{newPerDay:12}};
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function cardState(id){return S.cards[id]||null;}
+function cid(c){return c.q;}
+function isDue(c){const s=S.cards[cid(c)];return !!s&&s.due<=D();}
+function isNew(c){return !S.cards[cid(c)];}
+function learnStage(c){const s=S.cards[cid(c)];return s?s.iv||0:0;}
+
+/* ================= 通用 ================= */
+function $(id){return document.getElementById(id);}
+function go(v){
+  document.querySelectorAll('.view').forEach(e=>e.classList.remove('active'));
+  const el=$('v-'+v); if(el)el.classList.add('active');
+  window.scrollTo(0,0);
+  if(v==='home')renderHome();
+  if(v==='stats')renderStats();
+  if(v==='mine')renderMine();
+  if(v==='essay')renderEssay();
+  if(v==='setting')$('newPerDay').value=S.settings.newPerDay;
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-go]'); if(t)go(t.dataset.go);
+});
+
+/* ================= 首页 ================= */
+function todayNewUsed(){return S.newDate===D()?S.newToday:0;}
+function renderHome(){
+  const due=CARDS.filter(isDue).length;
+  const used=todayNewUsed();
+  const quota=Math.max(0,S.settings.newPerDay-used);
+  const fresh=Math.min(quota,CARDS.filter(isNew).length);
+  const mat=CARDS.filter(c=>learnStage(c)>=7).length;
+  $('dueN').textContent=due;
+  $('newN').textContent=fresh;
+  $('matN').textContent=mat;
+  $('streak').textContent='连续 '+streak()+' 天';
+  let h='';
+  DECKS.forEach(d=>{
+    const cs=CARDS.filter(c=>c.d===d.id);
+    const seen=cs.filter(c=>!isNew(c)).length;
+    const p=Math.round(seen/cs.length*100);
+    h+='<div class="deck"><div><div class="nm">'+d.name+'</div><div class="sb">'+d.sub+'</div><div class="bar"><i style="width:'+p+'%"></i></div></div><div class="pg">'+seen+'/'+cs.length+'</div></div>';
+  });
+  $('deckList').innerHTML=h;
+}
+function streak(){
+  let d=D(),n=0;
+  if(!S.days[d])d--;
+  while(S.days[d]){n++;d--;}
+  return n;
+}
+
+/* ================= 会话 ================= */
+let Q=[],qi=0,cur=null,revealed=false;
+$('startBtn').onclick=()=>startSession(null);
+function startSession(deckId){
+  const t=D();
+  let pool=CARDS.filter(c=>!deckId||c.d===deckId);
+  let due=pool.filter(isDue);
+  const used=todayNewUsed();
+  let quota=Math.max(0,S.settings.newPerDay-used);
+  let fresh=shuffle(pool.filter(isNew)).slice(0,quota);
+  let list=shuffle(due).concat(fresh);
+  if(!list.length){alert('这一块今天没有到期卡片了。去「易混配对」或「闪电战」逛逛。');return;}
+  list=list.slice(0,24);
+  Q=list;qi=0;
+  go('session');nextCard();
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function nextCard(){
+  if(qi>=Q.length){finishSession();return;}
+  cur=Q[qi];revealed=false;
+  const st=cardState(cid(cur));
+  $('sessPos').textContent=(qi+1)+' / '+Q.length;
+  $('qmeta').textContent=deckName(cur.d)+' ｜ '+(st?'复习':'新卡');
+  $('qtext').textContent=cur.q;
+  $('atext').className='atext';$('atext').textContent=cur.a;
+  $('qhook').className='hook';$('qhook').textContent='记忆钩：'+(cur.h||'—');
+  $('rateRow').style.display='none';
+  $('showBtn').style.display='block';$('hintBtn').style.display='block';$('ttsBtn').style.display='block';
+  $('showBtn').textContent='揭晓答案';$('showBtn').onclick=showAnswer;
+  $('qtl').className='tl';
+  if(cur.y)drawTimeline(cur.y);
+  const mineTxt=S.mine[cid(cur)]||'';
+  $('mineWrap').style.display=revealed?'block':'none';
+  $('mineInput').value=mineTxt;
+  $('qtext').style.fontSize='18px';
+}
+function drawTimeline(y){
+  const lo=1900,hi=2010;
+  const p=Math.max(0,Math.min(100,(y-lo)/(hi-lo)*100));
+  $('qtl').className='tl show';
+  $('tlbar').innerHTML='<i style="left:'+p+'%"></i><b style="left:'+p+'%">'+y+'</b><u style="left:'+p+'%"></u>'+
+    '<span style="position:absolute;left:2px;top:2px;font-size:9px;color:#8ea0b4">1900</span>'+
+    '<span style="position:absolute;right:2px;top:2px;font-size:9px;color:#8ea0b4">2010</span>';
+}
+$('hintBtn').onclick=()=>{if(!cur)return;$('qtext').textContent=cur.q+'　　〔'+cur.a.slice(0,6)+'…〕';};
+$('ttsBtn').onclick=()=>{
+  if(!cur||!window.speechSynthesis){alert('这浏览器不支持朗读');return;}
+  const u=new SpeechSynthesisUtterance(revealed?cur.a:cur.q+'。请先回忆，再揭晓答案。');
+  u.lang='zh-CN';u.rate=1;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);
+};
+function showAnswer(){
+  if(!cur)return;
+  revealed=true;
+  $('atext').className='atext show';
+  $('qhook').className='hook show';
+  $('showBtn').style.display='none';
+  $('rateRow').style.display='grid';
+  $('mineWrap').style.display='block';
+}
+$('showBtn').onclick=showAnswer;
+document.querySelectorAll('.rate button').forEach(b=>{
+  b.onclick=()=>{
+    if(!cur)return;
+    const r=+b.dataset.r;
+    grade(cid(cur),r);
+    const m=$('mineInput').value.trim();
+    if(m)S.mine[cid(cur)]=m;
+    qi++;nextCard();
+  };
+});
+function grade(id,r){
+  const t=D();
+  S.days[t]=(S.days[t]||0)+1;
+  if(id.indexOf(':')>=0){S.reviews++;if(r>=2)S.ok++;save();return;}
+  let s=S.cards[id]||{iv:0,ease:2.5,reps:0,lapses:0,due:t};
+  if(!S.cards[id]){ if(S.newDate!==t){S.newDate=t;S.newToday=0;} S.newToday++; }
+  if(r===0){s.iv=1;s.ease=Math.max(1.3,s.ease-0.25);s.lapses++;}
+  else if(r===1){s.iv=Math.max(1,Math.round((s.iv||1)*1.15));s.ease=Math.max(1.3,s.ease-0.08);}
+  else if(r===2){s.iv=s.iv?Math.max(1,Math.round(s.iv*s.ease)):1;}
+  else {s.iv=s.iv?Math.max(2,Math.round(s.iv*s.ease*1.3)):2;s.ease=Math.min(3.2,s.ease+0.08);}
+  s.reps++;s.due=t+s.iv;s.last=t;
+  S.cards[id]=s;
+  S.reviews++;if(r>=2)S.ok++;
+  save();
+}
+function finishSession(){
+  const t=D();
+  S.days[t]=S.days[t]||0;save();
+  $('qtext').textContent='本轮结束。';
+  $('atext').className='atext';$('qhook').className='hook';$('qtl').className='tl';
+  $('rateRow').style.display='none';
+  $('sessPos').textContent='完成';
+  $('showBtn').style.display='block';
+  $('showBtn').textContent='再来一轮';
+  $('showBtn').onclick=()=>{cur=null;startSession(null);};
+  alert('这一轮结束了。到期卡片已按遗忘曲线排到下一天。');
+}
+function deckName(id){const d=DECKS.find(x=>x.id===id);return d?d.name:'';}
+
+/* ================= 易混配对 ================= */
+let PQ=[],pi=0,locked=false;
+document.querySelector('[data-go="pairs"]').addEventListener('click',()=>startPairs());
+function startPairs(){
+  PQ=shuffle(PAIRS).slice(0,8);pi=0;go('pairs');showPair();
+}
+function showPair(){
+  if(pi>=PQ.length){go('home');return;}
+  const p=PQ[pi];locked=false;
+  $('pairPos').textContent=(pi+1)+' / '+PQ.length;
+  $('pairQ').textContent=p.q;
+  $('optA').textContent='A. '+p.a;$('optA').className='opt';
+  $('optB').textContent='B. '+p.b;$('optB').className='opt';
+  $('pairFb').textContent='';$('pairNext').style.display='none';
+}
+$('optA').onclick=()=>answerPair('a');
+$('optB').onclick=()=>answerPair('b');
+function answerPair(k){
+  if(locked)return;locked=true;
+  const p=PQ[pi];const right=p.ans;
+  const cA=$('optA'),cB=$('optB');
+  cA.className='opt'+(right==='a'?' ok':' no');
+  cB.className='opt'+(right==='b'?' ok':' no');
+  $('pairFb').textContent=(k===right?'对。':'错了。')+p.why;
+  $('pairNext').style.display='block';
+  grade('pair:'+p.q,k===right?2:0);
+}
+$('pairNext').onclick=()=>{pi++;showPair();};
+
+/* ================= 闪电战 ================= */
+let btTimer=null,btLeft=0,btScore=0,btLocked=false;
+document.querySelector('[data-go="battle"]').addEventListener('click',()=>{go('battle');});
+$('btStart').onclick=()=>{
+  const pool=CARDS.filter(c=>c.y);
+  if(pool.length<4)return;
+  btScore=0;btLeft=90;btLocked=false;
+  $('btScore').textContent='0 分';
+  $('btStart').style.display='none';
+  btStep(pool);
+  clearInterval(btTimer);
+  btTimer=setInterval(()=>{
+    btLeft--;
+    $('btMeta').textContent='剩余 '+btLeft+' 秒 ｜ 已答 '+btScore;
+    if(btLeft<=0){clearInterval(btTimer);btEnd();}
+  },1000);
+  $('btMeta').textContent='剩余 90 秒 ｜ 已答 0';
+};
+function btStep(pool){
+  const c=pool[Math.floor(Math.random()*pool.length)];
+  const others=shuffle(pool.filter(x=>x.y!==c.y)).slice(0,2).map(x=>x.y);
+  const opts=shuffle([c.y].concat(others));
+  $('btQ').textContent=c.q.replace(/？$/,'')+'　→　哪一年？';
+  $('btFb').textContent='';
+  const box=$('btOpts');box.innerHTML='';
+  opts.forEach(y=>{
+    const b=document.createElement('button');
+    b.className='opt';b.textContent=y+' 年';
+    b.onclick=()=>{
+      if(btLocked)return;btLocked=true;
+      const ok=y===c.y;
+      b.className='opt '+(ok?'ok':'no');
+      if(ok){btScore++;$('btScore').textContent=btScore+' 分';}
+      $('btFb').textContent=ok?'对。'+c.a:'错。'+c.a;
+      setTimeout(()=>{if(btLeft>0){btLocked=false;btStep(pool);}},650);
+    };
+    box.appendChild(b);
+  });
+  window.__pool=pool;
+}
+function btEnd(){
+  clearInterval(btTimer);
+  $('btQ').textContent='时间到。本轮 '+btScore+' 分。';
+  $('btOpts').innerHTML='';
+  $('btFb').textContent=btScore>=15?'年份已经长在手上了。':btScore>=8?'还差一点自动化，再来一次。':'别刷题，先回去把时间轴背顺。';
+  $('btStart').style.display='block';$('btStart').textContent='再来一轮';
+}
+
+/* ================= 大题 ================= */
+function renderEssay(){
+  let h='';
+  ESSAY.forEach(e=>{
+    h+='<div class="essay"><h3>'+e.k+'</h3><p ondblclick="this.classList.toggle(\'on\')" onclick="this.classList.add(\'on\')">'+e.v+'</p></div>';
+  });
+  $('essayList').innerHTML=h;
+}
+$('essayDone').onclick=()=>{grade('essay:'+D(),3);$('essayDone').textContent='已记录（'+new Date().toLocaleDateString()+'）';};
+
+/* ================= 我的联想 ================= */
+function renderMine(){
+  const ids=Object.keys(S.mine);
+  if(!ids.length){$('mineList').innerHTML='<p class="small">还没有记录。学习时在卡片下方写下自己的联想，会存在这里。</p>';return;}
+  $('mineList').innerHTML=ids.map(k=>'<div class="list"><b>'+k+'</b>'+S.mine[k]+'</div>').join('');
+}
+
+/* ================= 统计 ================= */
+function renderStats(){
+  $('stTotal').textContent=S.reviews;
+  $('stAcc').textContent=S.reviews?Math.round(S.ok/S.reviews*100)+'%':'—';
+  let h='';
+  DECKS.forEach(d=>{
+    const cs=CARDS.filter(c=>c.d===d.id);
+    const seen=cs.filter(c=>!isNew(c)).length;
+    const mat=cs.filter(c=>learnStage(c)>=7).length;
+    h+='<div class="deck"><div><div class="nm">'+d.name+'</div><div class="sb">学过 '+seen+' ｜ 稳固 '+mat+' ｜ 共 '+cs.length+'</div></div><div class="pg">'+Math.round(mat/cs.length*100)+'%</div></div>';
+  });
+  $('deckStats').innerHTML=h;
+  const bins=[0,1,2,3,4,6,8,15,30,999];
+  const labels=['新卡','1天','2天','3天','4—5天','6—7天','8—14天','15—29天','30天+'];
+  let counts=new Array(9).fill(0);
+  CARDS.forEach(c=>{
+    const s=S.cards[cid(c)];
+    if(!s){counts[0]++;return;}
+    let iv=s.iv||0,i=0;
+    if(iv<=1)i=1;else if(iv===2)i=2;else if(iv===3)i=3;else if(iv<=5)i=4;else if(iv<=7)i=5;else if(iv<=14)i=6;else if(iv<=29)i=7;else i=8;
+    counts[i]++;
+  });
+  const max=Math.max.apply(null,counts)||1;
+  let dh='';
+  counts.forEach((v,i)=>{
+    dh+='<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span class="small" style="width:66px">'+labels[i]+'</span><div style="flex:1;height:8px;background:#0b1118;border-radius:4px"><div style="height:8px;width:'+Math.round(v/max*100)+'%;background:#6aa7d8;border-radius:4px"></div></div><span class="small" style="width:26px;text-align:right">'+v+'</span></div>';
+  });
+  $('ivDist').innerHTML=dh;
+}
+
+/* ================= 设置 ================= */
+$('newPerDay').onchange=e=>{S.settings.newPerDay=Math.max(4,Math.min(60,+e.target.value||12));save();};
+$('exportBtn').onclick=()=>{$('ioBox').value=JSON.stringify(S);$('ioBox').select();try{document.execCommand('copy');}catch(e){}};
+$('importBtn').onclick=()=>{
+  try{const o=JSON.parse($('ioBox').value);if(!o.cards)throw 0;S=o;save();alert('已恢复。');go('home');}
+  catch(e){alert('这段文本不是有效备份。');}
+};
+$('resetBtn').onclick=()=>{
+  if(confirm('确定清空全部学习进度？')){S={cards:{},mine:{},days:{},newToday:0,newDate:0,reviews:0,ok:0,settings:{newPerDay:12}};save();go('home');}
+};
+
+/* ================= 启动 ================= */
+renderHome();
+(function sw(){
+  if(!('serviceWorker' in navigator))return;
+  const secure=location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
+  if(secure){navigator.serviceWorker.register('sw.js').catch(function(){});}
+})();
+</script>
+</body>
+</html>

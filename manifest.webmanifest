@@ -1,0 +1,15 @@
+{
+  "name": "记忆作战图 · 电影史",
+  "short_name": "记忆作战图",
+  "description": "电影史考点间隔重复记忆 App：主动回忆 + 精细复述 + 交错练习。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f151d",
+  "theme_color": "#0f151d",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
